@@ -1,0 +1,11 @@
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: aws-ssm
+  namespace: app
+spec:
+  provider:
+    aws:
+      service: ParameterStore
+      region: us-east-2
+      prefix: /env

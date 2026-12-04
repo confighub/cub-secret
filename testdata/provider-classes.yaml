@@ -1,0 +1,48 @@
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: app-aws
+  namespace: app
+spec:
+  provider: aws
+  parameters:
+    region: us-east-2
+    objects: |
+      - objectName: app/database
+        objectType: secretsmanager
+        jmesPath:
+          - path: password
+            objectAlias: db-password
+      - objectName: /app/token
+        objectType: ssmparameter
+  secretObjects:
+    - secretName: app-env
+      type: Opaque
+      data:
+        - objectName: db-password
+          key: DB_PASSWORD
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: app-vault
+  namespace: app
+spec:
+  provider: vault
+  parameters:
+    vaultAddress: https://vault.example.com:8200
+    roleName: app
+    objects: |
+      - objectName: db-password
+        secretPath: secret/data/app/database
+        secretKey: password
+---
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: app-azure
+  namespace: app
+spec:
+  provider: azure
+  parameters:
+    keyvaultName: app
