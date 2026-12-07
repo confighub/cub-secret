@@ -36,8 +36,38 @@ secret/data/my-app/queue    vault https://vault.example.com:8200    prod/prod-cl
 A key that several resources read is one row. The same key named under two Targets is two rows,
 since each cluster reaches its own store.
 
-It reads configuration only: it shows no values, and it does not say whether a key exists in
-its store. Those need a bot in the cluster, and are planned (see [docs/design.md](docs/design.md)).
+`cub secret list` reads configuration only: it shows no values, and it does not say whether a
+key exists in its store.
+
+## What the store holds
+
+`cub secret keys` shows the other side: the keys a cluster's store holds, and what uses each.
+ConfigHub cannot see into a store, so the answer comes from secretsbot, a bot running in the
+cluster. The command runs the bot's `secrets.list` on its Channel, which takes `Use` on the
+Channel, and puts beside each key the resources that name it in the configuration released to
+the Target.
+
+```
+cub secret keys --target prod/prod-cluster                     # what the store holds
+cub secret keys --target prod/prod-cluster --prefix /my-app    # under one prefix
+cub secret keys --target prod/prod-cluster -o jq='.[] | select(.UsedBy | length == 0) | .Key'
+```
+
+```
+44 keys in aws ParameterStore us-east-2 under /
+KEY                          USED BY
+/my-app/prod/api-token       my-app/my-app-secrets
+/my-app/prod/old-token       -
+```
+
+A key shown with `-` is in the store and named by no ExternalSecret or SecretProviderClass on
+that Target. Something outside ConfigHub may still use it. The bot returns names and never a
+value, and lists only under the prefixes its operator allows. The bot is found as the Channel in
+the Target's Space that declares `secrets.list`; `--channel space/channel` names another. `-o`
+takes `wide`, `name`, `json` or `jq=<expression>`.
+
+Whether each key that configuration names exists, and setting a value, are planned (see
+[docs/design.md](docs/design.md)).
 
 ## Scopes and output
 

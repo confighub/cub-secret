@@ -6,10 +6,11 @@ SecretProviderClasses in Units. Read `README.md` for what it does and `docs/desi
 definition of a secret, the commands planned with secretsbot, and the decisions made so far.
 
 Flat `package main`, one concern per file: `main.go` (plugin manifest, root command),
-`list.go` (flags and output), `query.go` (the ConfigHub queries), `inventory.go` (grouping uses
+`list.go` (flags and output), `keys.go` (`cub secret keys`: runs secretsbot's `secrets.list`), `query.go` (the ConfigHub queries), `inventory.go` (grouping uses
 into secrets, and the ExternalSecret reader), `csi.go` (the SecretProviderClass reader).
 
-- The plugin reads configuration only, through the ConfigHub API. It never reads a secret
+- The plugin reads configuration through the ConfigHub API, and `keys` runs a bot command for
+  key names. It never reads a secret
   value, and no command may put one in a command run's params or result. Setting and revealing
   values are designed as sealed exchanges with a bot; read the design before adding either.
 - The scope flags mean what they mean on `cub k8s get`. Keep them that way; this is a second
