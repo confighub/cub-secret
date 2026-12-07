@@ -1,8 +1,8 @@
 # Design: `cub secret`
 
 **Status:** Milestones 1 and 2 (`cub secret list`, from ExternalSecrets and from
-SecretProviderClasses) implemented; the rest is a proposal
-**Date:** 2026-11-26, revised 2026-12-04
+SecretProviderClasses) and `cub secret keys` implemented; the rest is a proposal
+**Date:** 2026-11-26, revised 2026-12-07
 **Related:** the bot `cub secret` talks to is secretsbot, which has its own repository and its
 own design document.
 
@@ -76,6 +76,7 @@ store whichever mechanism delivers the value.
 | Command | Needs a bot | Milestone |
 |---|---|---|
 | `cub secret list` | no; `--status` shows store status when one answers | 1 (SecretProviderClasses: 2, status: 3) |
+| `cub secret keys` | yes | added 2026-12-07 |
 | `cub secret get <key>` | no; same | 3 |
 | `cub function vet secrets` | yes | 4 |
 | `cub secret set <key>` | yes | 5 |
@@ -117,6 +118,11 @@ explanation, since they have nothing to fall back to.
 secretsbot today declares one command, `secrets.check variant=<space>`, which checks a whole
 Space and records an Attestation. It stays. Added:
 
+- **`secrets.list`** (in secretsbot since v0.1.11). Returns the names of the keys the store
+  holds, under the prefixes the bot's operator configured, and never a value. `cub secret keys`
+  runs it and joins each key, by name, with the uses the Target's configuration makes of it. It
+  is the first command here that asks a bot, and uses the discovery rule of §4 with
+  `secrets.list` as the declared command.
 - **`secrets.status`** (milestone 3). Takes a list of store references and keys, returns
   `present`, `missing` or `unverified` for each, with the store's metadata for the key (last
   changed, version) and never a value. The bot resolves each store from the cluster, and from the
@@ -197,3 +203,7 @@ Each milestone is usable without the next.
   ship on its own schedule. The bot keeps its own repository; the set, reveal and status
   commands are a protocol between the two, which each side has to version. The cost is the scope flags and output formats,
   reimplemented here (§8). `-o custom-columns` and stored Filters are not offered.
+- 2026-12-07: `cub secret keys` added ahead of milestone 3, once secretsbot served
+  `secrets.list`. It lists the store's side, where `list` lists configuration's, and shows the
+  keys nothing names. Keys are joined by name alone, which is right while a Target has one
+  store; a Target with several stores needs the store in the join.

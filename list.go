@@ -176,9 +176,9 @@ func entryRenderer(output string, noHeaders bool) (func(io.Writer, []*secretEntr
 	return nil, fmt.Errorf("output format %q is not supported; use wide, name, json, yaml or jq=<expression>", output)
 }
 
-// writeJQ applies a jq query to the entries as their json form. A string
+// writeJQ applies a jq query to the entries, or the keys, as their json form. A string
 // result is printed bare, as jq -r does, and anything else as compact json.
-func writeJQ(out io.Writer, query *gojq.Query, entries []*secretEntry) error {
+func writeJQ(out io.Writer, query *gojq.Query, entries any) error {
 	encoded, err := json.Marshal(entries)
 	if err != nil {
 		return err
